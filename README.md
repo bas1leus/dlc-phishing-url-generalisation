@@ -1,90 +1,64 @@
 # Generalisation of Phishing URL Detectors to Unseen Domains
 
-Course project for **Deep Learning in Cybersecurity** (Astana IT University, 2026–2027),
-track: *phishing URL detection*.
+Course project for **Deep Learning in Cybersecurity**
+
+## Team
+
+- Student 1: Arystan
+- Student 2:
+
+## Problem
+
+Phishing detectors are usually evaluated with random train/test splits. But a phishing
+campaign reuses one domain for many URLs, so a random split places URLs from the same
+domain in both train and test. The model can memorise domains instead of learning
+phishing patterns, which inflates the reported results. In practice, a detector meets
+new domains every day.
 
 ## Research question
 
 Do character-level neural detectors of phishing URLs generalise to domains not seen
-during training, and how much of the performance reported on random splits is
-explained by domain leakage?
+during training, and how much of the performance reported on random splits is explained
+by domain leakage?
 
-## Hypotheses
+## Data
 
-**H1** — under a domain-disjoint split, a character-level CNN loses less PR-AUC
-  than a TF-IDF + logistic-regression baseline, relative to a random split.
-**H0** — the PR-AUC drop between the random and domain-disjoint splits is the same
-  for both models (within seed variance). A negative result is an acceptable outcome.
+| Source | Use | Labels |
+| --- | --- | --- |
+| [PhiUSIIL](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+website) (235,795 URLs, CC BY 4.0) | train, validation, own test | original labels (inverted) |
+| [ISCX-URL2016](https://www.unb.ca/cic/datasets/url-2016.html) (36,007 URLs) | cross-dataset test | provided |
 
-## Datasets
+Rules:
 
-The project is built on one primary, openly licensed dataset, with a strong secondary
-benchmark for cross-dataset validation and live feeds for freshness testing.
-Full details and sources: see [`DATASETS.md`](DATASETS.md).
-
-| Dataset | Role | Size | License | Source |
-|---|---|---|---|---|
-| **PhiUSIIL Phishing URL Dataset** | Primary (train/test) | 235,795 URLs | CC BY 4.0 | UCI id 967 |
-| **ISCX-URL2016** | Secondary (cross-dataset) | 36,007 URLs | Open (research) | UNB / CIC |
-| **PhishTank / OpenPhish** | Live freshness check | streaming | varies | public feeds |
-
-### Primary dataset at a glance
-
-**PhiUSIIL Phishing URL Dataset** — UCI Machine Learning Repository, id 967.
-
-- **URL:** https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+website
-- **Mirror:** Mendeley Data, DOI `10.17632/shwpxscxy2`
-- **Size:** 235,795 URLs — 134,850 legitimate (~57%), 100,945 phishing (~43%)
-- **Used columns:** `URL` and `label` only (the 50+ engineered page features are excluded)
-- **Label convention in this repo:** `y = 1` phishing, `y = 0` legitimate
-  (inverted from the original, where `1 = legitimate`)
+- Split by registered domain, never by URL.
+- Fit character and TF-IDF vocabularies on the train split only.
+- Choose the decision threshold on the validation split only.
 
 ## Models
 
-- **Baseline:** TF-IDF on character 2–5 grams + logistic regression
-- **Neural:** character-level CNN (PyTorch) — embedding, multi-kernel Conv1d,
-  global max pooling, Adam + early stopping
+- Baselines: TF-IDF + logistic regression
+- Neural: character-level CNN
 
-## Metrics
+## Evaluation
 
-PR-AUC (main), ROC-AUC, F1, precision, recall, FPR, training time, inference time.
-The decision threshold is selected on the validation set (max F1) and fixed for the test set.
+- PR-AUC, F1, precision, recall, false positive rate, training and inference time
+- At least 3 random seeds
+- Ablation: input length 64 / 128 / 256 characters
+- Distribution shift: unseen domains (domain-disjoint split)
+- Robustness: URL perturbations (homoglyphs, added subdomain, benign path, forced https)
+- Error analysis
 
-## Repository structure
+## Plan
 
-```
-├── README.md               # you are here
-├── DATASETS.md             # dataset cards and sources
-├── run_experiments.py      # main experiment (splits × models × seeds)
-├── src/                    # data loading, splits, models, metrics, robustness
-├── scripts/download_data.py
-├── notebooks/01_eda.ipynb  # exploratory analysis
-├── tests/test_splits.py    # leakage-free split checks
-├── docs/                   # proposal, dataset/model cards, related work
-├── assignments/            # course assignments A1–A4
-├── data/                   # raw data (not committed) and saved splits
-└── results/                # metrics, summaries, misclassified URLs
-```
+- Get topic approval
+- Download PhiUSIIL
+- EDA and dataset card
+- Build random and domain-disjoint splits
+- Train baselines
+- Train neural models
+- Ablation and robustness tests
+- Report, model card, slides
 
-## How to run
+## Results
 
-```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python scripts/download_data.py                     # -> data/raw/phiusiil_urls.csv
-pytest -q                                           # sanity checks on splitting
-
-python run_experiments.py --models tfidf --sample 30000   # quick check
-python run_experiments.py                                 # main run, CNN with 3 seeds
-```
-
-## Citation
-
-Prasad, A. & Chandra, S. (2024). PhiUSIIL: A diverse security profile empowered
-phishing URL detection framework based on similarity index and incremental learning.
-*Computers & Security*, 103545. https://doi.org/10.1016/j.cose.2023.103545 —
-dataset licensed CC BY 4.0. URLs are analysed as strings only; no URL is visited.
-
-## Authors
-
-See `docs/contribution.md`.
+To be added.
