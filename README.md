@@ -1,64 +1,55 @@
 # Generalisation of Phishing URL Detectors to Unseen Domains
 
-Course project for **Deep Learning in Cybersecurity**
+A course project for **Deep Learning in Cybersecurity**.
 
-## Team
+## About
 
-Student 1: Arystan
+This project looks at a common weakness in how phishing detectors are evaluated.
+Most papers report high accuracy on a random train/test split, but phishing campaigns
+reuse the same domain across many URLs. A random split silently leaks those domains
+into the test set, so the model can pass by memorising domain names instead of actually
+learning what a phishing URL looks like.
 
+We test this directly: train a character-level CNN and a simple TF-IDF baseline on
+two kinds of splits — a random one and a domain-disjoint one — and compare how much
+each model loses when it must recognise phishing URLs from domains it has never seen.
 
-## Problem
+## Author
 
-Phishing detectors are usually evaluated with random train/test splits. But a phishing
-campaign reuses one domain for many URLs, so a random split places URLs from the same
-domain in both train and test. The model can memorise domains instead of learning
-phishing patterns, which inflates the reported results. In practice, a detector meets
-new domains every day.
+Arystan
 
-## Research question
+## Main question
 
-Do character-level neural detectors of phishing URLs generalise to domains not seen
-during training, and how much of the performance reported on random splits is explained
-by domain leakage?
+> Does a character-level neural detector keep its accuracy on unseen domains, and how
+> much of the score on a random split is just domain leakage?
 
 ## Data
 
-| Source | Use | Labels |
-| --- | --- | --- |
-| [PhiUSIIL](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+website) (235,795 URLs, CC BY 4.0) | train, validation, own test | original labels (inverted) |
-| [ISCX-URL2016](https://www.unb.ca/cic/datasets/url-2016.html) (36,007 URLs) | cross-dataset test | provided |
+- **PhiUSIIL Phishing URL Dataset** (UCI id 967, CC BY 4.0) — 235,795 URLs, used for
+  train / validation / test.
+- **ISCX-URL2016** (UNB) — ~36,000 URLs, kept aside as an extra cross-dataset check.
 
-Rules:
+Only the raw URL string and its label are used; no URL is ever opened.
 
-- Split by registered domain, never by URL.
-- Fit character and TF-IDF vocabularies on the train split only.
-- Choose the decision threshold on the validation split only.
+## Approach
 
-## Models
+- **Baseline:** TF-IDF over character n-grams + logistic regression.
+- **Neural model:** a character-level CNN (embedding + multi-kernel convolutions +
+  global max pooling).
+- **Splits:** random (stratified) vs domain-disjoint (all URLs of one registered
+  domain in exactly one split).
+- **Metrics:** PR-AUC as the main score, plus F1, precision, recall and false positive
+  rate at a threshold tuned on validation.
 
-- Baselines: TF-IDF + logistic regression
-- Neural: character-level CNN
+## What is planned
 
-## Evaluation
+1. Download the dataset and explore it (EDA).
+2. Build the random and domain-disjoint splits.
+3. Train the baseline, then the CNN (several seeds).
+4. Ablations (e.g. URL length) and a robustness check with small URL perturbations.
+5. Compare the drop in PR-AUC between the two splits and write up the result — including
+   the case where the two models behave the same.
 
-- PR-AUC, F1, precision, recall, false positive rate, training and inference time
-- At least 3 random seeds
-- Ablation: input length 64 / 128 / 256 characters
-- Distribution shift: unseen domains (domain-disjoint split)
-- Robustness: URL perturbations (homoglyphs, added subdomain, benign path, forced https)
-- Error analysis
+## Status
 
-## Plan
-
-- Get topic approval
-- Download PhiUSIIL
-- EDA and dataset card
-- Build random and domain-disjoint splits
-- Train baselines
-- Train neural models
-- Ablation and robustness tests
-- Report, model card, slides
-
-## Results
-
-To be added.
+Work in progress — results will be added here.
