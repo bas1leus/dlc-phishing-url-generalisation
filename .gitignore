@@ -1,0 +1,8 @@
+# data is downloaded by scripts/download_data.py, not committed
+data/raw/*
+!data/raw/.gitkeep
+results/*.pt
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+*.pyc
