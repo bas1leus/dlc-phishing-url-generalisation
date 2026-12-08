@@ -25,9 +25,10 @@ Arystan
 
 ## Data
 
-- **PhiUSIIL Phishing URL Dataset** (UCI id 967, CC BY 4.0) — 235,795 URLs, used for
-  train / validation / test.
-- **ISCX-URL2016** (UNB) — ~36,000 URLs, kept aside as an extra cross-dataset check.
+- **[PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+website)**
+  (UCI id 967, CC BY 4.0) — 235,795 URLs, used for train / validation / test.
+- **[ISCX-URL2016](https://www.unb.ca/cic/datasets/url-2016.html)**
+  (UNB) — ~36,000 URLs, kept aside as an extra cross-dataset check.
 
 Only the raw URL string and its label are used; no URL is ever opened.
 
