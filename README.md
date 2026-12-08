@@ -11,9 +11,9 @@ explained by domain leakage?
 
 ## Hypotheses
 
-- **H1** — under a domain-disjoint split, a character-level CNN loses less PR-AUC
+**H1** — under a domain-disjoint split, a character-level CNN loses less PR-AUC
   than a TF-IDF + logistic-regression baseline, relative to a random split.
-- **H0** — the PR-AUC drop between the random and domain-disjoint splits is the same
+**H0** — the PR-AUC drop between the random and domain-disjoint splits is the same
   for both models (within seed variance). A negative result is an acceptable outcome.
 
 ## Datasets
