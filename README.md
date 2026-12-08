@@ -4,8 +4,8 @@ Course project for **Deep Learning in Cybersecurity**
 
 ## Team
 
-- Student 1: Arystan
-- Student 2:
+Student 1: Arystan
+
 
 ## Problem
 
